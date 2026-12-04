@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shree Sarthi Jewels — Production & Loss Management</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  
+
+  <!-- jsPDF & AutoTable for Client-Side Certified Report Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Chart.js for Interactive History Charts Module -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Firebase v10 SDKs (App, Auth, Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- Offline / Network Failure Banner -->
+  <div id="offlineBanner">
+    <span> Network Unavailable: Cloud database is unreachable. Records cannot be saved right now.</span>
+  </div>
+
+
+  <div id="authSplash" style="position: fixed; inset: 0; background: var(--bg-main, #FAF9F6); z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Inter', sans-serif;">
+    <div style="font-size: 3rem; margin-bottom: 16px; animation: pulseLogo 1.5s infinite ease-in-out;">💎</div>
+    <div style="font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 700; color: #1E293B; letter-spacing: 0.5px; margin-bottom: 8px;">Shree Sarthi Jewels</div>
+    <div style="font-size: 0.8rem; font-weight: 600; color: #64748B; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 24px;">Restoring Secure Cloud Session...</div>
+    <div style="width: 160px; height: 3px; background: rgba(0,0,0,0.06); border-radius: 99px; overflow: hidden;">
+      <div style="width: 50%; height: 100%; background: #B45309; border-radius: 99px; animation: splashProgress 1.2s infinite ease-in-out;"></div>
+    </div>
+  </div>
+  <style>
+    @keyframes pulseLogo { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.85; } }
+    @keyframes splashProgress { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+  </style>
+
+  <!-- ====================================================================
+       LOGIN SCREEN OVERLAY (MATCHING SCREENSHOT 2)
+       ==================================================================== -->
+  <div id="loginOverlay" class="login-overlay login-screen-overlay" style="display: none;">
+    <div class="login-card">
+      <div class="login-brand-logo">💎</div>
+      <h2>Shree Sarthi Jewels</h2>
+      <div class="login-card-subtitle">EMPLOYEE AUTHENTICATION & BRANCH PORTAL</div>
+
+      <form id="loginForm" class="login-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">EMPLOYEE USERNAME</label>
+          <input type="text" id="loginUsername" class="form-input" placeholder="Enter your username" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">PASSWORD</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginBranchSelect">SELECT BRANCH</label>
+          <select id="loginBranchSelect" class="form-select">
+            <option value="">-- Choose Branch --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginSecurityCode">BRANCH SECURITY CODE</label>
+          <input type="password" id="loginSecurityCode" class="form-input" placeholder="e.g. VAS2026">
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn-login-submit">
+          Verify & Enter Dashboard
+        </button>
+      </form>
+
+      <!-- Quick demo accounts helper -->
+      <div class="demo-logins-box">
+        <div class="demo-title">Quick Login Credentials (Click to autofill)</div>
+        <div class="demo-accounts-pill-row">
+          <button type="button" class="demo-account-pill" onclick="quickFillLogin('VIKASMALVIYA2024', 'shree2026', 'BR001', 'VAS2026')">Vikas Malviya (Vasai)</button>
+          <button type="button" class="demo-account-pill" onclick="quickFillLogin('TAPAS1042', 'shree7410', 'BR002', 'BHW2026')">Tapas (Bhiwandi)</button>
+          <button type="button" class="demo-account-pill" onclick="quickFillLogin('SHRAVANSARTHI', 'sarthi6422', '', '')">Shravan Sarthi (Admin)</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MAIN APPLICATION DASHBOARD (MATCHING SCREENSHOT 1)
+       ==================================================================== -->
+  <div id="mainDashboard" class="app-container" style="display: none;">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <div class="brand-logo-circle">💎</div>
+        <div class="brand-text">
+          <h1>Shree Sarthi Jewels</h1>
+          <div class="branch-badge-sub" id="headerBranchBadge">
+            <span>🏛️</span> <span id="headerBranchName">VASAI BRANCH PORTAL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Firebase Cloud Status Pill -->
+        <div class="firebase-cloud-pill" title="Firebase Cloud Firestore & Authentication Synchronized">
+          <div class="firebase-dot"></div>
+          <span>FIREBASE CLOUD</span>
+        </div>
+
+        <!-- Live Gold Price Ticker in Header -->
+        <div class="gold-ticker-badge" title="Live 24K Bullion Spot Rate">
+          <div class="ticker-indicator"></div>
+          <div>
+            <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-weight: 700;">24KT GOLD:</span>
+            <span id="headerGoldPrice" style="font-weight: 700; color: var(--accent-primary); margin-left: 4px;">₹7,450.00/g</span>
+          </div>
+        </div>
+
+        <!-- User Profile Pill -->
+        <div class="user-profile-pill">
+          <span style="font-weight: 600;" id="headerUserName">Vikas Sharma</span>
+          <span class="role-tag" id="headerUserRole">EMPLOYEE</span>
+        </div>
+
+        <!-- Logout Button -->
+        <button id="logoutBtn" class="btn-logout">
+          <span>↪</span> Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         LIVE MULTI-KARAT BULLION GOLD MARKET BAR (1-SECOND REAL-TIME STREAM)
+         ==================================================================== -->
+    <div class="live-bullion-bar">
+      <div class="bullion-bar-header">
+        <div class="bullion-title">
+          <div class="pulse-dot"></div>
+          <span>LIVE BULLION SPOT MARKET RATES (REAL-TIME 1s STREAM)</span>
+        </div>
+        <div class="bullion-meta">
+          <span id="bullionSourceTag" class="bullion-source">api.gold-api.com Bullion Feed</span>
+          <span class="bullion-time-badge">⏱️ <span id="tickerClock">--:--:--</span></span>
+        </div>
+      </div>
+
+      <div class="bullion-karat-grid">
+        <!-- 24 Karat Card -->
+        <div class="karat-card active-24k" id="karatCard24K">
+          <div class="karat-header">
+            <span class="karat-badge gold-24">24KT</span>
+            <span class="karat-purity">99.9% Fine Gold</span>
+          </div>
+          <div class="karat-price-row">
+            <span class="karat-price" id="tickerRate24K">₹7,450.00</span>
+            <span class="karat-unit">/g</span>
+          </div>
+          <div class="karat-desc">Standard 24K Raw Bullion Rate</div>
+        </div>
+
+        <!-- 22 Karat Card -->
+        <div class="karat-card active-22k" id="karatCard22K">
+          <div class="karat-header">
+            <span class="karat-badge gold-22">22KT</span>
+            <span class="karat-purity">91.6% 916 Hallmark</span>
+          </div>
+          <div class="karat-price-row">
+            <span class="karat-price" id="tickerRate22K">₹6,824.20</span>
+            <span class="karat-unit">/g</span>
+          </div>
+          <div class="karat-desc">Hallmark Jewellery Standard</div>
+        </div>
+
+        <!-- 20 Karat Card -->
+        <div class="karat-card active-20k" id="karatCard20K">
+          <div class="karat-header">
+            <span class="karat-badge gold-20">20KT</span>
+            <span class="karat-purity">84.0% 840 Hallmark</span>
+          </div>
+          <div class="karat-price-row">
+            <span class="karat-price" id="tickerRate20K">₹6,258.00</span>
+            <span class="karat-unit">/g</span>
+          </div>
+          <div class="karat-desc">Traditional & Temple Jewellery</div>
+        </div>
+
+        <!-- 18 Karat Card -->
+        <div class="karat-card active-18k" id="karatCard18K">
+          <div class="karat-header">
+            <span class="karat-badge gold-18">18KT</span>
+            <span class="karat-purity">75.0% 750 Hallmark</span>
+          </div>
+          <div class="karat-price-row">
+            <span class="karat-price" id="tickerRate18K">₹5,587.50</span>
+            <span class="karat-unit">/g</span>
+          </div>
+          <div class="karat-desc">Diamond & Studded Jewellery</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs Bar -->
+    <nav class="nav-tabs-bar">
+      <button class="nav-tab-btn active" data-tab="tab-new-entry">
+        <span>⊕</span> New Entry
+      </button>
+      <button class="nav-tab-btn" data-tab="tab-live-records">
+        <span>📊</span> Live Records
+      </button>
+      <button class="nav-tab-btn" data-tab="tab-history">
+        <span>📁</span> History & Logs
+      </button>
+      <button class="nav-tab-btn" id="adminTabBtn" data-tab="tab-admin" style="display: none;">
+        <span>⚙️</span> Admin Setup
+      </button>
+    </nav>
+
+    <!-- TAB 1: NEW ENTRY VIEW (MAIN DASHBOARD SCREENSHOT 1) -->
+    <div id="tab-new-entry" class="view-section active">
+      
+      <!-- Add New Weight Entry Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span>🏷️</span> Add New Weight Entry
+          </h2>
+          <div class="card-subtitle-hint">Press <kbd>Enter</kbd> to submit</div>
+        </div>
+
+        <form id="newEntryForm" onsubmit="return false;" autocomplete="off">
+          <div class="form-grid">
+            
+            <!-- Date Field -->
+            <div class="form-group">
+              <label class="form-label" for="entryDate">
+                <span>📅</span> DATE
+              </label>
+              <input type="date" id="entryDate" class="form-input" required>
+            </div>
+
+            <!-- Item Name Field -->
+            <div class="form-group">
+              <label class="form-label" for="entryItemName">
+                <span>🏷️</span> ITEM NAME
+              </label>
+              <select id="entryItemName" class="form-select" required>
+                <option value="LR — Ladies Ring">LR — Ladies Ring</option>
+                <option value="MR — Men's Ring">MR — Men's Ring</option>
+                <option value="BC — Bangles">BC — Bangles</option>
+                <option value="NC — Necklace">NC — Necklace</option>
+                <option value="ER — Earrings">ER — Earrings</option>
+                <option value="CH — Chain">CH — Chain</option>
+                <option value="PD — Pendant">PD — Pendant</option>
+                <option value="BR — Bracelet">BR — Bracelet</option>
+                <option value="KD — Kada">KD — Kada</option>
+                <option value="OT — Custom Ornament">OT — Custom Ornament</option>
+              </select>
+            </div>
+
+            <!-- Weight Issued Field -->
+            <div class="form-group">
+              <label class="form-label" for="entryIssueWeight">
+                <span>↗</span> WT ISSUED (G)
+              </label>
+              <input type="number" id="entryIssueWeight" class="form-input" step="0.001" min="0.001" placeholder="0.000" required>
+            </div>
+
+            <!-- Purity Percentage Pills -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>🥇</span> PURITY % (SELECT KARAT GRADE)
+              </label>
+              <div class="purity-pills-wrapper">
+                <button type="button" class="purity-pill-btn" data-purity="99.9">
+                  <span class="purity-name">99.9%</span>
+                  <span class="purity-sub">24KT</span>
+                </button>
+                <button type="button" class="purity-pill-btn active" data-purity="92.0">
+                  <span class="purity-name">92%</span>
+                  <span class="purity-sub">22KT</span>
+                </button>
+                <button type="button" class="purity-pill-btn" data-purity="84.0">
+                  <span class="purity-name">84%</span>
+                  <span class="purity-sub">20KT</span>
+                </button>
+                <button type="button" class="purity-pill-btn" data-purity="75.0">
+                  <span class="purity-name">75%</span>
+                  <span class="purity-sub">18KT</span>
+                </button>
+              </div>
+              <input type="hidden" id="entryPurity" value="92.0">
+            </div>
+
+          </div>
+
+          <div class="form-actions-row">
+            <button type="submit" id="addEntryBtn" class="btn-primary">
+              <span>⊕</span> Add Entry <kbd style="margin-left: 4px; font-size: 0.7rem; opacity: 0.8;">Enter</kbd>
+            </button>
+            <button type="button" id="resetEntryBtn" class="btn-reset">
+              <span>↺</span> Reset <kbd style="margin-left: 4px; font-size: 0.7rem; opacity: 0.8;">Esc</kbd>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- KPI Metrics Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card amber">
+          <div class="kpi-value" id="kpiTotalEntries">0</div>
+          <div class="kpi-label">TOTAL ENTRIES</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-value" id="kpiIssueWeight">0.000</div>
+          <div class="kpi-label">WT ISSUED (G)</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-value" id="kpiReceivedWeight">0.000</div>
+          <div class="kpi-label">WT RECEIVED (G)</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-value" id="kpiTotalLoss">0.000</div>
+          <div class="kpi-label">TOTAL LOSS (G)</div>
+        </div>
+        <div class="kpi-card cyan">
+          <div class="kpi-value" id="kpiPendingCount">0</div>
+          <div class="kpi-label">PENDING</div>
+        </div>
+      </div>
+
+      <!-- Today's Entries Table Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span>🕒</span> Today's Entries
+          </h2>
+          <div class="card-header-actions">
+            <input type="text" id="todaySearchInput" class="form-input" placeholder="Search item or ID...">
+            <button id="todayExportPdfBtn" class="btn-export">
+              <span>📄</span> Export PDF Report
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>DATE</th>
+                <th>ITEM</th>
+                <th>WT ISSUED (G)</th>
+                <th>WT RECEIVED (G)</th>
+                <th>PURITY %</th>
+                <th>LOSS (G)</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="todayEntriesTbody">
+              <tr>
+                <td colspan="8" class="empty-row-msg">No entries found for this date.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: LIVE RECORDS VIEW -->
+    <div id="tab-live-records" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span>📊</span> Branch Production Live Board</h2>
+          <div class="card-header-actions">
+            <select id="liveStatusFilter" class="form-select">
+              <option value="ALL">All Statuses</option>
+              <option value="PENDING">Pending Only</option>
+              <option value="COMPLETED">Completed Only</option>
+            </select>
+            <button id="liveRefreshBtn" class="btn-primary">
+              <span>🔄</span> Refresh
+            </button>
+            <button id="deleteAllRecordsBtn" class="btn-primary" onclick="openDeleteAllModal()" style="background: var(--accent-red); border-color: var(--accent-red);">
+              <span>🗑️</span> Delete All Records
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>RECORD ID</th>
+                <th>DATE</th>
+                <th>ITEM</th>
+                <th>ISSUED (G)</th>
+                <th>RECEIVED (G)</th>
+                <th>PURITY</th>
+                <th>LOSS (G)</th>
+                <th>LOSS AMT (₹)</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="liveRecordsTbody">
+              <tr>
+                <td colspan="10" class="empty-row-msg">Loading records from cloud database...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: HISTORY & LOGS VIEW -->
+    <div id="tab-history" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span>📁</span> Production History & Valuation Reports</h2>
+          <div class="card-header-actions">
+            <button type="button" id="toggleChartsBtn" class="btn-action-sm">
+              <span>📊</span> Toggle Charts
+            </button>
+            <button id="historyExportPdfBtn" class="btn-export">
+              <span>📄</span> Download Range PDF
+            </button>
+          </div>
+        </div>
+
+          <!-- Date Range Filters & Quick Presets -->
+          <div class="history-filter-wrapper">
+            <!-- Quick Filter Presets -->
+            <div class="preset-pills-row">
+              <span class="preset-label">Quick Presets:</span>
+              <button type="button" class="preset-btn" onclick="applyHistoryPreset('today')">Today</button>
+              <button type="button" class="preset-btn" onclick="applyHistoryPreset('7days')">Last 7 Days</button>
+              <button type="button" class="preset-btn" onclick="applyHistoryPreset('30days')">Last 30 Days</button>
+              <button type="button" class="preset-btn" onclick="applyHistoryPreset('thismonth')">This Month</button>
+              <button type="button" class="preset-btn active" onclick="applyHistoryPreset('all')">All History</button>
+            </div>
+
+            <div class="history-filter-controls">
+              <div class="form-group filter-date-group">
+                <label class="form-label">FROM DATE</label>
+                <input type="date" id="historyFromDate" class="form-input">
+              </div>
+              <div class="form-group filter-date-group">
+                <label class="form-label">TO DATE</label>
+                <input type="date" id="historyToDate" class="form-input">
+              </div>
+              <div class="form-group filter-purity-group">
+                <label class="form-label">PURITY</label>
+                <select id="historyPurityFilter" class="form-select">
+                  <option value="ALL">All Purities</option>
+                  <option value="99.9">99.9% (24K Pure Gold)</option>
+                  <option value="92.0">92% (22K Hallmark)</option>
+                  <option value="84.0">84% (20K Hallmark)</option>
+                  <option value="75.0">75% (18K Hallmark)</option>
+                </select>
+              </div>
+              <div class="form-group filter-search-group">
+                <label class="form-label">SEARCH</label>
+                <input type="text" id="historySearchInput" class="form-input" placeholder="Search item, ID, employee...">
+              </div>
+              <button id="historyFilterBtn" class="btn-primary filter-apply-btn">
+                <span>🔍</span> Apply Filter
+              </button>
+            </div>
+          </div>
+
+        <!-- ====================================================================
+             INTERACTIVE HISTORY CHARTS & ANALYTICS MODULE
+             ==================================================================== -->
+        <div id="historyAnalyticsModule" style="margin-bottom: 20px;">
+          <!-- Filtered Metric Summary Ribbon -->
+          <div class="history-metrics-ribbon">
+            <div class="hist-metric-item">
+              <span class="hist-metric-lbl">SELECTED ENTRIES</span>
+              <span class="hist-metric-val" id="histMetricCount">0</span>
+            </div>
+            <div class="hist-metric-item">
+              <span class="hist-metric-lbl">TOTAL ISSUED</span>
+              <span class="hist-metric-val blue" id="histMetricIssued">0.000 g</span>
+            </div>
+            <div class="hist-metric-item">
+              <span class="hist-metric-lbl">TOTAL RECEIVED</span>
+              <span class="hist-metric-val green" id="histMetricReceived">0.000 g</span>
+            </div>
+            <div class="hist-metric-item">
+              <span class="hist-metric-lbl">GROSS LOSS</span>
+              <span class="hist-metric-val red" id="histMetricLoss">0.000 g</span>
+            </div>
+            <div class="hist-metric-item">
+              <span class="hist-metric-lbl">PURE GOLD LOSS</span>
+              <span class="hist-metric-val" id="histMetricPureLoss">0.000 g</span>
+            </div>
+            <div class="hist-metric-item">
+              <span class="hist-metric-lbl">FINANCIAL LOSS (INR)</span>
+              <span class="hist-metric-val gold" id="histMetricAmount">₹0.00</span>
+            </div>
+            <div class="hist-metric-item">
+              <span class="hist-metric-lbl">RECOVERY RATE</span>
+              <span class="hist-metric-val green" id="histMetricRecovery">100%</span>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="history-charts-grid">
+            <!-- Chart 1: Weight Flow & Material Loss Trend -->
+            <div class="chart-card chart-card-wide">
+              <div class="chart-header">
+                <span class="chart-title">📊 Production Weight Flow & Material Loss Trend (Grams)</span>
+                <span class="chart-subtitle">Issued vs Received vs Loss weight over selected timeline</span>
+              </div>
+              <div class="chart-canvas-wrapper" style="height: 250px;">
+                <canvas id="historyWeightChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Purity-Wise Loss Share -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <span class="chart-title">🥧 Purity-Wise Loss Breakdown</span>
+                <span class="chart-subtitle">Gold loss distributed across Karat grades</span>
+              </div>
+              <div class="chart-canvas-wrapper" style="height: 230px; position: relative;">
+                <canvas id="historyPurityChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 3: Financial Loss Valuation in INR -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <span class="chart-title">💰 Financial Loss Valuation (INR ₹)</span>
+                <span class="chart-subtitle">Financial loss timeline based on locked gold rates</span>
+              </div>
+              <div class="chart-canvas-wrapper" style="height: 230px;">
+                <canvas id="historyFinancialChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Records Table -->
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>RECORD ID</th>
+                <th>DATE</th>
+                <th>EMPLOYEE</th>
+                <th>ITEM</th>
+                <th>ISSUED (G)</th>
+                <th>RECEIVED (G)</th>
+                <th>PURITY</th>
+                <th>LOSS (G)</th>
+                <th>PURE LOSS (G)</th>
+                <th>LOCKED RATE</th>
+                <th>LOSS AMT (₹)</th>
+                <th>STATUS</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="historyTbody">
+              <tr>
+                <td colspan="13" class="empty-row-msg">No historical records found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ADMIN SETUP & AUDIT VIEW -->
+    <div id="tab-admin" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span>⚙️</span> System Administration & Audit Trail</h2>
+        </div>
+
+        <!-- Admin Subsections -->
+        <div class="admin-grid">
+          
+          <!-- Create User Card -->
+          <div class="admin-card">
+            <h3 style="font-size: 1rem; color: var(--text-heading); margin-bottom: 12px;">👤 Add Employee Account</h3>
+            <form id="adminCreateUserForm" style="display: flex; flex-direction: column; gap: 10px;">
+              <input type="text" id="newUsername" class="form-input" placeholder="Username (e.g. rahul_emp)" required>
+              <input type="text" id="newName" class="form-input" placeholder="Full Name" required>
+              <input type="password" id="newPassword" class="form-input" placeholder="Secure Password" required>
+              <select id="newRole" class="form-select" required>
+                <option value="EMPLOYEE">Role: Employee</option>
+                <option value="BRANCH_MANAGER">Role: Branch Manager</option>
+                <option value="ADMIN">Role: Super Admin</option>
+              </select>
+              <select id="newUserBranch" class="form-select">
+                <option value="">-- Assign Branch --</option>
+              </select>
+              <button type="submit" class="btn-primary" style="margin-top: 6px;">Create Account</button>
+            </form>
+          </div>
+
+          <!-- Branch Summary -->
+          <div class="admin-card">
+            <h3 style="font-size: 1rem; color: var(--accent-blue); margin-bottom: 12px;">🏢 Registered Branches</h3>
+            <div id="adminBranchesList" style="font-size: 0.88rem; display: flex; flex-direction: column; gap: 8px;">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Add Gold Item Card -->
+          <div class="admin-card">
+            <h3 style="font-size: 1rem; color: var(--accent-primary); margin-bottom: 12px;">🏷️ Add New Gold Item Master</h3>
+            <form id="adminCreateGoldItemForm" style="display: flex; flex-direction: column; gap: 10px;">
+              <input type="text" id="newGoldItemCode" class="form-input" placeholder="Item Code (e.g. CH2, NC, KD)" maxlength="10" required>
+              <input type="text" id="newGoldItemName" class="form-input" placeholder="Item Name (e.g. Choker Necklace, Rope Chain)" required>
+              <select id="newGoldItemStatus" class="form-select">
+                <option value="ACTIVE">Status: Active (Visible to Employees)</option>
+                <option value="INACTIVE">Status: Inactive (Hidden)</option>
+              </select>
+              <button type="submit" id="adminCreateGoldItemBtn" class="btn-primary" style="margin-top: 6px;">
+                <span>⊕</span> Add Gold Item
+              </button>
+            </form>
+          </div>
+
+          <!-- Gold Item Master Catalog -->
+          <div class="admin-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h3 style="font-size: 1rem; color: var(--text-heading); margin: 0;">💎 Gold Item Master Catalog</h3>
+              <button type="button" class="btn-action-sm" onclick="loadAdminGoldItems()">Refresh</button>
+            </div>
+            <div id="adminGoldItemsList" style="font-size: 0.88rem; display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 4px;">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Firebase Cloud Firestore Sync Card -->
+          <div class="admin-card" style="grid-column: span 2;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <div>
+                <h3 style="font-size: 1rem; color: #047857; margin: 0;">☁️ Firebase Cloud Firestore Live Synchronization</h3>
+                <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;">
+                  All usernames, passwords, branches, gold items, and production weight records are stored in Cloud Firestore.
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-primary" onclick="seedDataToFirebaseNow()" style="background: #059669; border-color: #059669;">
+                  <span>🌱</span> Seed / Sync All Data to Firebase
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1: RECEIVE WEIGHT & CALCULATE LOSS (SERVER-VERIFIED)
+       ==================================================================== -->
+  <div id="receiveWeightModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title"><span>⚖️</span> Enter Received Weight</h3>
+        <button type="button" class="btn-close-modal" onclick="closeReceiveModal()">&times;</button>
+      </div>
+
+      <form id="receiveWeightForm">
+        <input type="hidden" id="receiveRecordId">
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;">ITEM</div>
+            <div id="receiveItemName" style="font-weight: 700; color: var(--text-main);">LR — Ladies Ring</div>
+          </div>
+          <div>
+            <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;">PURITY</div>
+            <div id="receivePurity" style="font-weight: 700; color: var(--accent-primary);">92.0%</div>
+          </div>
+          <div>
+            <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;">WT ISSUED</div>
+            <div id="receiveIssueWeight" style="font-weight: 700; color: var(--accent-blue);">12.500 g</div>
+          </div>
+          <div>
+            <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;">APPLICABLE GOLD RATE (PURITY-BASED)</div>
+            <div id="receiveGoldRate" style="font-weight: 700; color: var(--accent-green);">₹14,179.04/g</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="receivedWeightInput">
+            <span>↘</span> ENTER RECEIVED WEIGHT (G)
+          </label>
+          <input type="number" id="receivedWeightInput" class="form-input" step="0.001" min="0" placeholder="0.000" required autofocus>
+        </div>
+
+        <!-- Real-Time Calculation Preview Card -->
+        <div class="calc-preview-card">
+          <div class="calc-item">
+            <span class="calc-item-label">CALCULATED LOSS WT</span>
+            <span id="previewLossWeight" class="calc-item-val loss">0.000 g</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-item-label">LOSS PERCENTAGE</span>
+            <span id="previewLossPercent" class="calc-item-val loss">0.00 %</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-item-label">PURE GOLD LOSS</span>
+            <span id="previewPureLoss" class="calc-item-val">0.000 g</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-item-label">FINANCIAL LOSS (INR)</span>
+            <span id="previewLossAmount" class="calc-item-val highlight">₹0.00</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px;">
+          <button type="button" class="btn-reset" onclick="closeReceiveModal()" style="padding: 9px 16px; font-size: 0.88rem;">Cancel</button>
+          <button type="submit" id="saveReceiveBtn" class="btn-primary" style="padding: 9px 20px;">
+            <span>💾</span> Confirm & Save to Cloud
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 2: RECORD DETAILS & AUDIT BREAKDOWN
+       ==================================================================== -->
+  <div id="recordDetailsModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><span>🔍</span> Production Record Details</h3>
+        <button type="button" class="btn-close-modal" onclick="closeDetailsModal()">&times;</button>
+      </div>
+
+      <div id="recordDetailsContent" style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- Dynamically rendered -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 3: PROTECTED RECORD DELETION (SECRET CODE + CONFIRMATION)
+       ==================================================================== -->
+  <div id="deleteRecordModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--accent-red);"><span>🗑️</span> Delete Production Record</h3>
+        <button type="button" class="btn-close-modal" onclick="closeDeleteModal()">&times;</button>
+      </div>
+
+      <!-- STEP 1: Enter Secret Security Code -->
+      <div id="deleteStep1" style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: var(--accent-red-light); border: 1px solid var(--accent-red-border); border-radius: 8px; padding: 12px 14px;">
+          <div style="font-size: 0.72rem; color: var(--accent-red); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Target Record</div>
+          <div id="delRecordSummary" style="font-size: 0.9rem; font-weight: 700; color: var(--text-main);">REC-VAS-20260901-101 (LR — Ladies Ring)</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--accent-red);">ENTER BRANCH SECRET SECURITY CODE</label>
+          <input type="password" id="deleteSecurityCodeInput" class="form-input" placeholder="Enter branch authorization code..." autocomplete="off">
+          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 4px;">
+            🔐 Authorized branch code (e.g. <code>VAS2026</code>) is required to unlock deletion.
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+          <button type="button" class="btn-reset" onclick="closeDeleteModal()" style="padding: 9px 16px;">Cancel</button>
+          <button type="button" id="verifyDeleteCodeBtn" class="btn-primary" style="padding: 9px 18px; background: var(--accent-red); border-color: var(--accent-red);">
+            <span>🔓</span> Verify & Proceed
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Final Confirmation Message -->
+      <div id="deleteStep2" style="display: none; flex-direction: column; gap: 14px;">
+        <div style="background: var(--accent-red-light); border: 1px solid var(--accent-red-border); border-radius: 8px; padding: 16px; text-align: center;">
+          <div style="font-size: 2rem; margin-bottom: 6px;">⚠️</div>
+          <div style="font-size: 1rem; font-weight: 700; color: var(--text-heading); margin-bottom: 4px;">Confirm Permanent Deletion</div>
+          <div style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.4;">
+            Are you sure you want to permanently delete record <strong id="delConfirmRecordId" style="color: var(--text-main);"></strong>?
+            <br>This action cannot be undone and will update all daily calculations.
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+          <button type="button" class="btn-reset" onclick="closeDeleteModal()" style="padding: 9px 16px;">No, Keep Record</button>
+          <button type="button" id="confirmDeleteBtn" class="btn-primary" style="padding: 9px 20px; background: var(--accent-red); border-color: var(--accent-red); font-weight: 700;">
+            <span>🗑️</span> Yes, Permanently Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 4: BULK DELETE ALL RECORDS (SECRET CODE + CONFIRMATION)
+       ==================================================================== -->
+  <div id="deleteAllRecordsModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--accent-red);"><span>🗑️</span> Delete All Production Records</h3>
+        <button type="button" class="btn-close-modal" onclick="closeDeleteAllModal()">&times;</button>
+      </div>
+
+      <!-- STEP 1: Enter Secret Security Code -->
+      <div id="deleteAllStep1" style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: var(--accent-red-light); border: 1px solid var(--accent-red-border); border-radius: 8px; padding: 12px 14px;">
+          <div style="font-size: 0.72rem; color: var(--accent-red); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">⚠️ Danger Zone</div>
+          <div style="font-size: 0.88rem; font-weight: 600; color: var(--text-main); line-height: 1.4;">This will permanently delete ALL production records for your branch. This action cannot be undone.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--accent-red);">ENTER BRANCH SECRET SECURITY CODE</label>
+          <input type="password" id="deleteAllSecurityCodeInput" class="form-input" placeholder="Enter branch authorization code..." autocomplete="off">
+          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 4px;">
+            🔐 Authorized branch code is required to unlock bulk deletion.
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+          <button type="button" class="btn-reset" onclick="closeDeleteAllModal()" style="padding: 9px 16px;">Cancel</button>
+          <button type="button" id="verifyDeleteAllCodeBtn" class="btn-primary" onclick="verifyDeleteAllCode()" style="padding: 9px 18px; background: var(--accent-red); border-color: var(--accent-red);">
+            <span>🔓</span> Verify &amp; Proceed
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Final Confirmation -->
+      <div id="deleteAllStep2" style="display: none; flex-direction: column; gap: 14px;">
+        <div style="background: var(--accent-red-light); border: 1px solid var(--accent-red-border); border-radius: 8px; padding: 16px; text-align: center;">
+          <div style="font-size: 2rem; margin-bottom: 6px;">⚠️</div>
+          <div style="font-size: 1rem; font-weight: 700; color: var(--text-heading); margin-bottom: 4px;">Final Confirmation Required</div>
+          <div style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.4;">
+            Are you absolutely sure you want to permanently delete <strong style="color: var(--accent-red);">ALL production records</strong> for your branch?
+            <br>This action is irreversible and all data will be permanently lost.
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+          <button type="button" class="btn-reset" onclick="closeDeleteAllModal()" style="padding: 9px 16px;">No, Cancel</button>
+          <button type="button" id="confirmDeleteAllBtn" onclick="confirmDeleteAll()" class="btn-primary" style="padding: 9px 20px; background: var(--accent-red); border-color: var(--accent-red); font-weight: 700;">
+            <span>🗑️</span> Yes, Delete All Records
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       FIREBASE CONFIGURATION MODAL
+       ==================================================================== -->
+  <div id="firebaseConfigModal" class="modal-overlay" style="display: none; z-index: 10000;">
+    <div class="modal-card" style="max-width: 520px; width: 92%; padding: 24px; background: #ffffff; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.4rem;">🔥</span>
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-heading); margin: 0;">Connect Firebase Firestore</h3>
+        </div>
+        <button type="button" onclick="closeFirebaseConfigModal()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+      </div>
+
+      <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px;">
+        Paste your Firebase Web App configuration object below to connect your real Google Cloud Firestore database. All usernames, passwords, branches, gold items, and records will be saved to your Firebase cloud.
+      </p>
+
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="firebaseConfigInput" style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;">FIREBASE CONFIG OBJECT (JSON or JavaScript)</label>
+        <textarea id="firebaseConfigInput" rows="7" class="form-input" style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.4;" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'></textarea>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end; align-items: center;">
+        <button type="button" class="btn-reset" onclick="resetDefaultFirebaseConfig()" style="padding: 8px 14px; font-size: 0.8rem;">Reset to Default</button>
+        <button type="button" class="btn-primary" onclick="saveFirebaseConfigFromModal()" style="padding: 8px 18px; font-size: 0.85rem; font-weight: 700;">
+          Save & Connect Firestore
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/pdfReport.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/entryForm.js"></script>
+  <script src="js/receivedModal.js"></script>
+  <script src="js/deleteModal.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

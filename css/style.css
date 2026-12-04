@@ -1,0 +1,1012 @@
+/* ====================================================================
+   SHREE SARTHI JEWELS — ENTERPRISE WHITE & CREAM BUSINESS THEME
+   Production & Material Loss Management System
+   ==================================================================== */
+
+:root {
+  /* Surfaces & Backgrounds */
+  --bg-main: #FAF9F6;           /* Warm Alabaster / Cream Off-White */
+  --bg-body-subtle: #F3F4F6;    /* Subtle contrast background */
+  --bg-card: #FFFFFF;           /* Crisp Pure White */
+  --bg-card-alt: #F8FAFC;       /* Soft Surface Gray */
+  --bg-card-hover: #F1F5F9;     /* Interactive Hover Surface */
+  --bg-input: #FFFFFF;          /* Pure White Input Surface */
+
+  /* Borders & Dividers */
+  --border-color: #E2E8F0;       /* Crisp Neutral Slate Border */
+  --border-subtle: #F1F5F9;     /* Light Inner Divider */
+  --border-focus: #B45309;      /* Warm Artisan Bronze Focus Ring */
+  --border-card: #E5E7EB;
+
+  /* Typography & High-Contrast Ink */
+  --text-main: #0F172A;         /* Slate 900 — Maximum Readability */
+  --text-heading: #1E293B;      /* Slate 800 */
+  --text-muted: #475569;        /* Slate 600 */
+  --text-dim: #64748B;          /* Slate 500 */
+  --text-light: #94A3B8;        /* Slate 400 */
+
+  /* Brand Accents */
+  --accent-primary: #B45309;     /* Warm Artisan Bronze / Champagne Amber */
+  --accent-primary-hover: #92400E;
+  --accent-primary-light: #FEF3C7;
+  --accent-primary-border: #FDE68A;
+
+  --brand-navy: #1E293B;        /* Deep Enterprise Slate / Navy */
+  --brand-navy-light: #F1F5F9;
+
+  /* Functional Status Colors */
+  --accent-blue: #2563EB;
+  --accent-blue-light: #EFF6FF;
+  --accent-blue-border: #BFDBFE;
+
+  --accent-green: #16A34A;
+  --accent-green-light: #F0FDF4;
+  --accent-green-border: #BBF7D0;
+
+  --accent-red: #DC2626;
+  --accent-red-light: #FEF2F2;
+  --accent-red-border: #FECACA;
+
+  --accent-amber: #D97706;
+  --accent-amber-light: #FFFBEB;
+  --accent-amber-border: #FDE68A;
+
+  --accent-purple: #9333EA;
+  --accent-purple-light: #FAF5FF;
+  --accent-purple-border: #E9D5FF;
+
+  /* Typography Stacks */
+  --font-serif: 'Cinzel', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Clean Enterprise Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+}
+
+/* Base Reset & Box Sizing */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg-main);
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(180, 83, 9, 0.03) 0%, transparent 50%),
+    linear-gradient(180deg, #FAF9F6 0%, #F4F3EF 100%);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Offline Notice Banner */
+#offlineBanner {
+  display: none;
+  background: #DC2626;
+  color: #FFFFFF;
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-sm);
+}
+
+#offlineBanner.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Main Content Container */
+.app-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+/* Headings & Luxury Serif Elements */
+h1, h2, h3, .brand-title {
+  font-family: var(--font-serif);
+  color: var(--text-heading);
+  letter-spacing: 0.3px;
+}
+
+/* ====================================================================
+   APP HEADER BAR
+   ==================================================================== */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 20px;
+  gap: 16px;
+}
+
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--accent-primary-light);
+  border: 1.5px solid var(--accent-primary-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: var(--shadow-xs);
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+  letter-spacing: 0.4px;
+}
+
+.branch-badge-sub {
+  font-size: 0.75rem;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Firebase Cloud Status Pill */
+.firebase-cloud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-green-light);
+  border: 1px solid var(--accent-green-border);
+  color: var(--accent-green);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+
+.firebase-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 6px var(--accent-green);
+  animation: pulseGreen 1.8s infinite ease-in-out;
+}
+
+/* Live Gold Ticker Pill */
+.gold-ticker-badge {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  padding: 6px 14px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-xs);
+}
+
+.ticker-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+}
+
+.live-pulse-dot,
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulseGreen 1.8s infinite ease-in-out;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@keyframes pulseGreen {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.user-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  box-shadow: var(--shadow-xs);
+}
+
+.role-tag {
+  background: var(--accent-primary-light);
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-primary-border);
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-logout {
+  background: var(--accent-red-light);
+  color: var(--accent-red);
+  border: 1px solid var(--accent-red-border);
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+}
+
+/* ====================================================================
+   NAVIGATION TABS BAR
+   ==================================================================== */
+.nav-tabs-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  background: #FFFFFF;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-xs);
+}
+
+.nav-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.nav-tab-btn:hover {
+  color: var(--text-main);
+  background: var(--bg-card-alt);
+}
+
+.nav-tab-btn.active {
+  background: var(--brand-navy);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+/* View Sections */
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====================================================================
+   LIVE BULLION MULTI-KARAT SPOT MARKET TICKER BAR
+   ==================================================================== */
+.live-bullion-bar {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bullion-bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bullion-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--text-heading);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bullion-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.bullion-source,
+.bullion-source-badge {
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+.bullion-time-badge {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.bullion-karat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.karat-card {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.karat-card:hover {
+  transform: translateY(-1px);
+  background: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+
+.karat-card.active-24k { border-top: 3px solid #D97706; }
+.karat-card.active-22k { border-top: 3px solid #B45309; }
+.karat-card.active-20k { border-top: 3px solid #7C3AED; }
+.karat-card.active-18k { border-top: 3px solid #0284C7; }
+
+.karat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.karat-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.4px;
+}
+
+.karat-badge.gold-24 { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.karat-badge.gold-22 { background: #FFEDD5; color: #9A3412; border: 1px solid #FED7AA; }
+.karat-badge.gold-20 { background: #EDE9FE; color: #5B21B6; border: 1px solid #DDD6FE; }
+.karat-badge.gold-18 { background: #E0F2FE; color: #075985; border: 1px solid #BAE6FD; }
+
+.karat-purity {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.karat-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.karat-price {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  transition: color 0.3s ease;
+}
+
+.karat-unit {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.karat-desc {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  line-height: 1.2;
+}
+
+/* Tick flash highlight effect */
+.price-flash-up {
+  animation: flashGreen 0.6s ease;
+}
+.price-flash-down {
+  animation: flashRed 0.6s ease;
+}
+
+@keyframes flashGreen {
+  0% { color: #16A34A; }
+  100% { color: var(--text-main); }
+}
+
+@keyframes flashRed {
+  0% { color: #DC2626; }
+  100% { color: var(--text-main); }
+}
+
+/* ====================================================================
+   HISTORY CHARTS & ANALYTICS MODULE STYLES
+   ==================================================================== */
+.history-filter-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  background: var(--bg-card-alt);
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+}
+
+.preset-pills-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.preset-label {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.preset-btn {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.preset-btn:hover {
+  border-color: var(--text-dim);
+  color: var(--text-main);
+}
+
+.preset-btn.active {
+  background: var(--brand-navy);
+  color: #FFFFFF;
+  border-color: var(--brand-navy);
+  font-weight: 700;
+}
+
+.history-filter-controls {
+  display: grid;
+  grid-template-columns: 160px 160px 180px 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.filter-apply-btn {
+  height: 42px;
+  white-space: nowrap;
+}
+
+.history-metrics-ribbon {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-xs);
+}
+
+.hist-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+
+.hist-metric-lbl {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.hist-metric-val {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.hist-metric-val.blue { color: var(--accent-blue); }
+.hist-metric-val.green { color: var(--accent-green); }
+.hist-metric-val.red { color: var(--accent-red); }
+.hist-metric-val.gold { color: var(--accent-primary); }
+
+.history-charts-grid {
+  display: grid;
+  grid-template-columns: 1.8fr 1.1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.chart-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xs);
+}
+
+.chart-card-wide {
+  grid-column: span 2;
+}
+
+.chart-header {
+  margin-bottom: 10px;
+}
+
+.chart-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  display: block;
+}
+
+.chart-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  display: block;
+  margin-top: 2px;
+}
+
+.chart-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 240px;
+}
+
+/* ====================================================================
+   UNIFIED RESPONSIVE BREAKPOINTS SYSTEM (ALL VIEWPORTS & RESOLUTIONS)
+   ==================================================================== */
+
+/* --- 1. ULTRA-WIDE MONITORS & 4K DISPLAYS (>= 1600px) --- */
+@media (min-width: 1600px) {
+  .app-container {
+    max-width: 1560px;
+    padding: 24px 32px;
+  }
+
+  .bullion-karat-grid {
+    gap: 16px;
+  }
+
+  .chart-canvas-wrapper {
+    height: 270px;
+  }
+}
+
+/* --- 2. TABLETS IN LANDSCAPE & SMALL LAPTOPS (900px - 1199px) --- */
+@media (max-width: 1199px) {
+  .app-container {
+    padding: 16px 20px;
+  }
+
+  .bullion-karat-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .karat-price {
+    font-size: 1.12rem;
+  }
+
+  .history-filter-controls {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .filter-search-group {
+    grid-column: span 2;
+  }
+
+  .filter-apply-btn {
+    grid-column: span 2;
+    width: 100%;
+  }
+
+  .history-metrics-ribbon {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .history-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-card-wide {
+    grid-column: span 1;
+  }
+
+  .chart-canvas-wrapper {
+    height: 210px;
+  }
+}
+
+/* --- 3. TABLETS IN PORTRAIT & LARGE PHONES (641px - 899px) --- */
+@media (max-width: 899px) {
+  .app-container {
+    padding: 14px 16px;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+  }
+
+  .brand-wrapper {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .brand-logo-circle {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    border-radius: 10px;
+  }
+
+  .brand-text h1 {
+    font-size: 1.2rem;
+  }
+
+  .header-right {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .gold-ticker-badge {
+    display: none;
+  }
+
+  .user-profile-pill {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    max-width: calc(100% - 130px);
+  }
+
+  .btn-logout {
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    margin-left: auto;
+  }
+
+  .bullion-karat-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .karat-price {
+    font-size: 1.1rem;
+  }
+
+  .nav-tabs-bar {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 5px;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .nav-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-tab-btn {
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    flex-shrink: 0;
+  }
+
+  .history-metrics-ribbon {
+    grid-template-columns: repeat(2, 1fr) !important;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .chart-canvas-wrapper {
+    height: 190px !important;
+    max-height: 190px !important;
+  }
+}
+
+/* --- 4. COMPACT & STANDARD MOBILE PHONES (320px - 640px) --- */
+@media (max-width: 640px) {
+  .app-container {
+    padding: 10px 12px;
+  }
+
+  .brand-text h1 {
+    font-size: 1.12rem;
+  }
+
+  .branch-badge-sub {
+    font-size: 0.68rem;
+    letter-spacing: 0.6px;
+  }
+
+  .header-right {
+    gap: 6px;
+  }
+
+  .firebase-cloud-pill {
+    padding: 3px 8px;
+    font-size: 0.65rem;
+  }
+
+  .user-profile-pill {
+    max-width: 100%;
+    order: 2;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+  }
+
+  .btn-logout {
+    order: 1;
+    margin-left: auto;
+    padding: 4px 10px;
+    font-size: 0.76rem;
+  }
+
+  .live-bullion-bar {
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .bullion-bar-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+
+  .bullion-title {
+    font-size: 0.74rem;
+    letter-spacing: 0.4px;
+  }
+
+  .bullion-meta {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 0.68rem;
+  }
+
+  .bullion-karat-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .karat-card {
+    padding: 8px 10px;
+    gap: 2px;
+  }
+
+  .karat-badge {
+    font-size: 0.68rem;
+    padding: 1px 5px;
+  }
+
+  .karat-purity {
+    font-size: 0.62rem;
+  }
+
+  .karat-price {
+    font-size: 1.02rem;
+  }
+
+  .karat-unit {
+    font-size: 0.68rem;
+  }
+
+  .karat-desc {
+    font-size: 0.62rem;
+    line-height: 1.15;
+  }
+
+  .history-filter-wrapper {
+    padding: 10px;
+  }
+
+  .history-filter-controls {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .filter-search-group {
+    grid-column: span 1;
+  }
+
+  .filter-apply-btn {
+    grid-column: span 1;
+    width: 100%;
+  }
+
+  .preset-pills-row {
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .preset-pills-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .history-metrics-ribbon {
+    grid-template-columns: repeat(2, 1fr) !important;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .hist-metric-item {
+    padding: 6px 8px;
+  }
+
+  .hist-metric-val {
+    font-size: 0.85rem;
+  }
+
+  .chart-card {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+
+  .chart-title {
+    font-size: 0.82rem;
+  }
+
+  .chart-canvas-wrapper {
+    height: 175px !important;
+    max-height: 175px !important;
+  }
+}
+
+/* --- 5. ULTRA-SMALL MOBILE PHONES (<= 360px) --- */
+@media (max-width: 360px) {
+  .bullion-karat-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .karat-price {
+    font-size: 0.92rem;
+  }
+
+  .karat-desc {
+    display: none;
+  }
+
+  .history-metrics-ribbon {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .hist-metric-val {
+    font-size: 0.8rem;
+  }
+
+  .chart-canvas-wrapper {
+    height: 160px !important;
+    max-height: 160px !important;
+  }
+}
